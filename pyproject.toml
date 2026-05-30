@@ -62,9 +62,6 @@ qradar-rule-profiler = "qradar_rule_profiler.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/qradar_rule_profiler"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"src/qradar_rule_profiler/templates" = "qradar_rule_profiler/templates"
-
 [tool.ruff]
 line-length = 100
 target-version = "py39"
