@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRadar — Rule Profiler Report</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background:#f9fafb; color:#111827; }
+    .header { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e40af 100%); color:white; padding:32px 40px; }
+    .header h1 { font-size:24px; font-weight:700; margin-bottom:6px; }
+    .header .meta { font-size:13px; opacity:0.75; }
+    .content { padding:24px 40px; }
+    .summary-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:24px; }
+    .card { background:white; border-radius:8px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+    .card .value { font-size:32px; font-weight:700; margin-bottom:4px; }
+    .card .label { font-size:13px; color:#6b7280; }
+    .section-title { font-size:18px; font-weight:700; margin-bottom:16px; padding-bottom:8px; border-bottom:2px solid #e5e7eb; }
+    table { width:100%; border-collapse:collapse; background:white; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.1); overflow:hidden; }
+    thead tr { background:#1e1b4b; color:white; }
+    thead th { padding:12px 8px; text-align:left; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap; }
+    tbody tr:hover { background:#f9fafb; }
+    .legend { display:flex; gap:16px; margin-bottom:16px; flex-wrap:wrap; font-size:12px; color:#6b7280; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; }
+    .footer { text-align:center; padding:24px; color:#9ca3af; font-size:12px; }
+    @media print { body { background:white; } .header { background:#1e1b4b !important; -webkit-print-color-adjust:exact; } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚡ QRadar — Rule Profiler</h1>
+  <div class="meta">
+    Source: <strong>{{ source_label }}</strong> &middot;
+    Generated: <strong>{{ generated_at }}</strong> &middot;
+    Threshold: <strong>&gt;{{ threshold_ms }} ms</strong> &middot;
+    Top: <strong>{{ top_n }} rules</strong>
+    {% if anonymized %} &middot; <strong>ANONYMIZED</strong>{% endif %}
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="summary-grid" style="margin-top:24px;">
+    <div class="card">
+      <div class="value" style="color:#dc2626;">{{ summary.critical_count }}</div>
+      <div class="label">🔴 Critical (&gt;{{ thresholds.critical_ms|int }} ms)</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#ea580c;">{{ summary.high_count }}</div>
+      <div class="label">🟠 High ({{ thresholds.high_ms|int }}–{{ thresholds.critical_ms|int }} ms)</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#ca8a04;">{{ summary.medium_count }}</div>
+      <div class="label">🟡 Medium ({{ thresholds.medium_ms|int }}–{{ thresholds.high_ms|int }} ms)</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#374151;">{{ "%.1f"|format(summary.cumulative_cpu_s) }}s</div>
+      <div class="label">⏱ Cumulative CPU (top {{ top_n }})</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px; border-left:4px solid #1e40af;">
+    <div style="font-size:14px; font-weight:700; margin-bottom:8px;">📋 Executive summary</div>
+    <div style="font-size:13px; color:#374151; line-height:1.6;">
+      Analyzed <strong>{{ "{:,}".format(summary.total_rules) }} rules</strong>. Found
+      <strong style="color:#dc2626;">{{ summary.critical_count }} critical rules</strong>
+      with avg test time over {{ thresholds.critical_ms|int }} ms — the largest CPU impact on the CRE.
+      <br><br>
+      <strong>Top 3 most expensive rules:</strong>
+      <div style="margin-top:8px; font-family:monospace; font-size:12px; background:#f3f4f6; padding:10px; border-radius:4px;">
+        {% for a in analyzed[:3] %}
+          <div><b>#{{ loop.index }}</b> {{ a.rule.name }} ({{ "%.1f"|format(a.rule.avg_test_ms) }} ms)</div>
+        {% endfor %}
+      </div>
+      <br>
+      <strong>Priority actions:</strong> rules tagged
+      <span class="badge" style="background:#dc262615; color:#dc2626; border:1px solid #dc262640;">DISABLE</span>
+      and
+      <span class="badge" style="background:#9333ea15; color:#9333ea; border:1px solid #9333ea40;">REWRITE</span>
+      should be addressed within 48h. Building Blocks tagged
+      <span class="badge" style="background:#ea580c15; color:#ea580c; border:1px solid #ea580c40;">OPTIMIZE_BB</span>
+      have a multiplier effect over the whole correlation engine.
+    </div>
+  </div>
+
+  <div class="legend">
+    <span style="font-weight:600; color:#374151;">Actions:</span>
+    <span><span class="badge" style="background:#dc262615;color:#dc2626;border:1px solid #dc262640;">DISABLE</span> costly rule with no operational value</span>
+    <span><span class="badge" style="background:#9333ea15;color:#9333ea;border:1px solid #9333ea40;">REWRITE</span> refactor logic</span>
+    <span><span class="badge" style="background:#ea580c15;color:#ea580c;border:1px solid #ea580c40;">OPTIMIZE_BB</span> Building Block — amplified impact</span>
+    <span><span class="badge" style="background:#d9770615;color:#d97706;border:1px solid #d9770640;">OPTIMIZE</span> add more selective filters</span>
+    <span><span class="badge" style="background:#2563eb15;color:#2563eb;border:1px solid #2563eb40;">REVIEW</span> analyze next cycle</span>
+  </div>
+
+  <div style="overflow-x:auto; margin-bottom:32px;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px;">#</th>
+          <th>Rule / Folder</th>
+          <th style="width:90px;">Severity</th>
+          <th style="width:110px;">Avg Test ▼</th>
+          <th style="width:110px;">Max AllTime</th>
+          <th style="width:90px;">Tests</th>
+          <th style="width:80px;">Fired</th>
+          <th style="width:80px;">Cumul. CPU</th>
+          <th style="width:110px;">Action</th>
+          <th>Recommendation</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for a in analyzed[:top_n] %}
+        {% set sev = a.recommendation.severity %}
+        {% set act = a.recommendation.action %}
+        {% set bar_pct = ((a.rule.avg_test_ms / (thresholds.critical_ms * 2)) * 100) | round(0) %}
+        {% if bar_pct > 100 %}{% set bar_pct = 100 %}{% endif %}
+        <tr style="border-bottom:1px solid #e5e7eb;">
+          <td style="padding:12px 8px; text-align:center; font-weight:700; color:#6b7280; font-size:13px;">#{{ loop.index }}</td>
+          <td style="padding:12px 8px;">
+            <div style="font-weight:600; color:#111827; font-size:13px;">{{ a.rule.name }}</div>
+            {% if a.rule.folder %}<div style="font-size:11px; color:#6b7280;">{{ a.rule.folder }}</div>{% endif %}
+            {% if a.rule.rule_id %}<div style="font-size:11px; color:#9ca3af;">ID: {{ a.rule.rule_id }}</div>{% endif %}
+          </td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:{{ sev.color }}15; color:{{ sev.color }}; border:1px solid {{ sev.color }}40;">
+              {{ sev.icon }} {{ sev.value }}
+            </span>
+          </td>
+          <td style="padding:12px 8px; text-align:right;">
+            <div style="font-weight:700; color:{{ sev.color }}; font-size:15px;">{{ "%.1f"|format(a.rule.avg_test_ms) }} ms</div>
+            <div style="background:#f3f4f6; border-radius:2px; height:4px; margin-top:4px;">
+              <div style="background:{{ sev.color }}; width:{{ bar_pct }}%; height:4px; border-radius:2px;"></div>
+            </div>
+          </td>
+          <td style="padding:12px 8px; text-align:right; color:#374151; font-size:13px;">{{ "%.1f"|format(a.rule.max_test_ms) }} ms</td>
+          <td style="padding:12px 8px; text-align:right; color:#374151; font-size:13px;">{{ "{:,}".format(a.rule.total_test_count) }}</td>
+          <td style="padding:12px 8px; text-align:right; font-size:13px;">
+            {% if a.rule.fired_count > 0 %}{{ "{:,}".format(a.rule.fired_count) }}{% else %}<span style="color:#9ca3af">0</span>{% endif %}
+          </td>
+          <td style="padding:12px 8px; text-align:right; color:#6b7280; font-size:13px;">
+            {% if a.rule.total_test_time_s < 60 %}{{ "%.2f"|format(a.rule.total_test_time_s) }}s
+            {% else %}{{ "%.1f"|format(a.rule.total_test_time_s / 60) }}min{% endif %}
+          </td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:{{ act.color }}15; color:{{ act.color }}; border:1px solid {{ act.color }}40;">{{ act.value }}</span>
+          </td>
+          <td style="padding:12px 8px; font-size:12px; color:#374151; min-width:280px; max-width:380px;">
+            <ul style="margin:0; padding-left:18px;">
+              {% for d in a.recommendation.details %}
+                <li style="margin-bottom:4px;">{{ d }}</li>
+              {% endfor %}
+            </ul>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  Generated by qradar-rule-profiler v{{ version }} &middot; {{ generated_at }}
+  &middot; <a href="https://github.com/lrodriguezd/qradar-rule-profiler" style="color:#9ca3af;">github.com/lrodriguezd/qradar-rule-profiler</a>
+</div>
+
+</body>
+</html>

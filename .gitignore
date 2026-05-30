@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+.env
+
+# Testing / coverage
+.pytest_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# Linters / type-checkers
+.mypy_cache/
+.ruff_cache/
+.pyre/
+
+# Generated reports (NEVER commit real customer data)
+reports/
+*.tsv
+*.txt
+!examples/*.tsv
+!examples/*.txt
+!docs/**/*.tsv
+!docs/**/*.txt
+*_report.html
+qradar_expensive_rules_*.html
+!examples/sample_report.html
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db

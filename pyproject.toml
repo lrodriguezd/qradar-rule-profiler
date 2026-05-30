@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qradar-rule-profiler"
+version = "0.1.0"
+description = "Analyze IBM QRadar Custom Rule Engine (CRE) performance from JMX/MBeans TSV exports and generate ranked reports with optimization recommendations."
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.9"
+authors = [
+    { name = "qradar-rule-profiler contributors" }
+]
+keywords = [
+    "qradar",
+    "siem",
+    "performance",
+    "correlation-rules",
+    "cre",
+    "log-management",
+    "incident-response",
+    "ibm",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: System :: Monitoring",
+]
+dependencies = [
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.5",
+    "mypy>=1.8",
+]
+
+[project.urls]
+Homepage      = "https://github.com/lrodriguezd/qradar-rule-profiler"
+Repository    = "https://github.com/lrodriguezd/qradar-rule-profiler"
+Issues        = "https://github.com/lrodriguezd/qradar-rule-profiler/issues"
+Documentation = "https://github.com/lrodriguezd/qradar-rule-profiler#readme"
+
+[project.scripts]
+qradar-rule-profiler = "qradar_rule_profiler.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qradar_rule_profiler"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/qradar_rule_profiler/templates" = "qradar_rule_profiler/templates"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]  # line length handled by formatter
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=qradar_rule_profiler --cov-report=term-missing"
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
