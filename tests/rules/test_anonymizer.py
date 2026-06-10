@@ -1,8 +1,8 @@
 """Tests for the anonymizer."""
 from __future__ import annotations
 
-from qradar_rule_profiler.anonymizer import anonymize_rule, derive_secret
-from qradar_rule_profiler.models import Rule
+from qradar_rule_profiler.rules.anonymizer import anonymize_rule, derive_secret
+from qradar_rule_profiler.rules.models import Rule
 
 
 def _r(name: str, folder: str = "F", rule_id: str = "1") -> Rule:

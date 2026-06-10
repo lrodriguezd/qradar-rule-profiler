@@ -5,9 +5,15 @@ from pathlib import Path
 
 import pytest
 
-FIXTURES = Path(__file__).parent / "fixtures"
+RULES_FIXTURES = Path(__file__).parent / "rules" / "fixtures"
+PROPS_FIXTURES = Path(__file__).parent / "properties" / "fixtures"
 
 
 @pytest.fixture
 def sample_tsv() -> Path:
-    return FIXTURES / "sample.tsv"
+    return RULES_FIXTURES / "sample.tsv"
+
+
+@pytest.fixture
+def sample_tabular() -> Path:
+    return PROPS_FIXTURES / "sample.tabular"

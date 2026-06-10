@@ -1,0 +1,11 @@
+MBean	Pattern	TimesCalled	TimesCancelled	AverageNanoSeconds	LongestMatchNanoSeconds	ShortestMatchNanoSeconds
+com.q1labs.semsources:type=customproperty,name="user-extractor"	user=([^\s]+)	50000	0	15000	30000	8000
+com.q1labs.semsources:type=customproperty,name="catastrophic-regex"	(.+)+(.+)+	10000	150	850000	2500000	250000
+com.q1labs.semsources:type=customproperty,name="lazy-quantifier-prop"	.*?action=.*?source=.*?	30000	0	300000	500000	100000
+com.q1labs.semsources:type=customproperty,name="ip-extractor"	src=([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})	120000	0	8000	25000	3000
+com.q1labs.semsources:type=customproperty,name="heavy-alternation"	(error|warn|info|debug|trace|fatal|alert|critical)	80000	0	120000	250000	50000
+com.q1labs.semsources:type=customproperty,name="lookahead-prop"	user=(?=admin)([^\s]+)	5000	0	60000	150000	20000
+com.q1labs.semsources:type=customproperty,name="healthy-prop"	^session=([^\s]+)$	200000	0	5000	12000	2000
+com.q1labs.semsources:type=customproperty,name="never-called"	x=y	0	0	0	0	0
+com.q1labs.semsources:type=customproperty,name="malformed-numeric"	bad	100	0	notanumber	0	0
+com.q1labs.semsources:type=customproperty,name="long-regex"	this.is.a.very.long.regex.pattern.that.exceeds.one.hundred.and.fifty.characters.in.total.length.so.it.should.trigger.the.length.warning.according.to.the.analyzer.rules.bla.bla	2000	0	40000	80000	20000

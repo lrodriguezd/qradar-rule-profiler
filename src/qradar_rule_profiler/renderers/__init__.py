@@ -1,6 +1,6 @@
-"""Output renderers — HTML, JSON, CSV, Markdown."""
+"""Output renderers — grouped by domain (rules, properties)."""
 from __future__ import annotations
 
-from . import csv_renderer, html, json_renderer, markdown
+from . import properties, rules
 
-__all__ = ["csv_renderer", "html", "json_renderer", "markdown"]
+__all__ = ["properties", "rules"]
