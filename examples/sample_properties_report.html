@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRadar — Property Profiler Report</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background:#f9fafb; color:#111827; }
+    .header { background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 60%, #2563eb 100%); color:white; padding:32px 40px; }
+    .header h1 { font-size:24px; font-weight:700; margin-bottom:6px; }
+    .header .meta { font-size:13px; opacity:0.85; }
+    .header .meta a { color:#bfdbfe; }
+    .content { padding:24px 40px; }
+    .summary-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:16px; margin-bottom:24px; }
+    .card { background:white; border-radius:8px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+    .card .value { font-size:32px; font-weight:700; margin-bottom:4px; }
+    .card .label { font-size:13px; color:#6b7280; }
+    .alert { background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:14px 18px; margin-bottom:20px; color:#991b1b; }
+    .alert strong { font-weight:700; }
+    table { width:100%; border-collapse:collapse; background:white; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.1); overflow:hidden; }
+    thead tr { background:#1e1b4b; color:white; }
+    thead th { padding:12px 8px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap; }
+    tbody tr:hover { background:#f9fafb; }
+    code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size:11px; background:#f3f4f6; padding:1px 4px; border-radius:3px; word-break:break-all; }
+    .legend { display:flex; gap:16px; margin-bottom:16px; flex-wrap:wrap; font-size:12px; color:#6b7280; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; }
+    .footer { text-align:center; padding:24px; color:#9ca3af; font-size:12px; }
+    @media print { body { background:white; } .header { background:#1e1b4b !important; -webkit-print-color-adjust:exact; } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>QRadar - Property Profiler</h1>
+  <div class="meta">
+    Source: <strong>sample.tabular</strong> &middot;
+    Generated: <strong>2026-06-10 17:51:22 UTC</strong> &middot;
+    Threshold: <strong>&gt;0.020 ms</strong> &middot;
+    Top: <strong>100 properties</strong>
+    &middot; Ref:
+    <a href="https://www.ibm.com/docs/en/qradar-on-cloud?topic=appliances-expensive-custom-properties-found">IBM Docs 38750138</a>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="alert">
+    <strong>CRITICAL ALERT:</strong>
+    1 property    with <code>TimesCancelled &gt; 0</code>. The regex engine is timing out - these events are
+    being routed directly to storage <strong>without passing through the CRE</strong>, meaning
+    no correlation rule can act on them. Disable these properties immediately.
+  </div>
+
+  <div class="summary-grid" style="margin-top:24px;">
+    <div class="card">
+      <div class="value" style="color:#dc2626;">1</div>
+      <div class="label">Cancellations (CRE bypass)</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#dc2626;">1</div>
+      <div class="label">Critical (&gt;0.50 ms)</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#ea580c;">1</div>
+      <div class="label">High</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#ca8a04;">2</div>
+      <div class="label">Medium</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#374151;">5</div>
+      <div class="label">Total analyzed</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span style="font-weight:600; color:#374151;">Actions:</span>
+    <span><span class="badge" style="background:#dc262615;color:#dc2626;border:1px solid #dc262640;">DISABLE</span> active cancellations - CRE bypass</span>
+    <span><span class="badge" style="background:#9333ea15;color:#9333ea;border:1px solid #9333ea40;">REWRITE</span> high-volume inefficient regex</span>
+    <span><span class="badge" style="background:#d9770615;color:#d97706;border:1px solid #d9770640;">OPTIMIZE</span> improve regex pattern</span>
+    <span><span class="badge" style="background:#2563eb15;color:#2563eb;border:1px solid #2563eb40;">REVIEW</span> analyze next cycle</span>
+  </div>
+
+  <div style="overflow-x:auto; margin-bottom:32px;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:35px;">#</th>
+          <th style="min-width:180px;">Name</th>
+          <th style="min-width:220px;">Pattern</th>
+          <th style="width:90px;">Severity</th>
+          <th style="width:110px;">Avg ▼</th>
+          <th style="width:100px;">Max / Min</th>
+          <th style="width:80px;">Calls</th>
+          <th style="width:90px;">Cancelled</th>
+          <th style="width:110px;">Action</th>
+          <th>Recommendation + Regex Issues</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #e5e7eb; background:#fef2f2;">
+          <td style="padding:12px 8px; text-align:center; font-weight:700; color:#6b7280; font-size:13px;">1</td>
+          <td style="padding:12px 8px; font-size:12px; color:#111827; word-break:break-all;">catastrophic-regex</td>
+          <td style="padding:12px 8px;"><code>(.+)+(.+)+</code></td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#dc262615; color:#dc2626; border:1px solid #dc262640;">
+              🔴 CRITICAL
+            </span>
+          </td>
+          <td style="padding:12px 8px; text-align:right;">
+            <div style="font-weight:700; color:#dc2626; font-size:14px;">0.850 ms</div>
+            <div style="font-size:10px; color:#9ca3af;">850,000 ns</div>
+            <div style="background:#f3f4f6; border-radius:2px; height:4px; margin-top:4px;">
+              <div style="background:#dc2626; width:85.0%; height:4px; border-radius:2px;"></div>
+            </div>
+          </td>
+          <td style="padding:12px 8px; text-align:right; font-size:11px; color:#374151;">
+            2.500 ms<br>
+            <span style="color:#9ca3af; font-size:10px;">0.2500 ms min</span>
+          </td>
+          <td style="padding:12px 8px; text-align:right; color:#374151; font-size:13px;">10,000</td>
+          <td style="padding:12px 8px; text-align:center;">
+              <span style="color:#dc2626; font-weight:700;">150</span>
+              <div style="font-size:10px; color:#dc2626;">1.5%</div>
+          </td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#dc262615; color:#dc2626; border:1px solid #dc262640;">DISABLE</span>
+          </td>
+          <td style="padding:12px 8px; font-size:12px; color:#374151; min-width:320px; max-width:480px;">
+            <ul style="margin:0; padding-left:16px;">
+                <li style="margin-bottom:4px;">150 cancellations (1.5% of executions). The regex engine is timing out - events are being routed directly to storage without passing through the CRE (silent data loss; see IBM Docs 38750138). Disable immediately until the regex is rewritten.</li>
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🔴 <em>[regex/backtracking]</em> Possible catastrophic backtracking: nested quantifiers like `(.*+)+` or `(.+)*`. Can cause full parser timeout.
+                </li>
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟢 <em>[regex/greedy]</em> `.*` or `.+` without bounds found (2x). Consider tightening with anchors or specific character classes.
+                </li>
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟢 <em>[regex/anchor]</em> No `^` / `$` anchors. Adding anchors when possible reduces the regex engine search space.
+                </li>
+            </ul>
+          </td>
+        </tr>
+        <tr style="border-bottom:1px solid #e5e7eb;">
+          <td style="padding:12px 8px; text-align:center; font-weight:700; color:#6b7280; font-size:13px;">2</td>
+          <td style="padding:12px 8px; font-size:12px; color:#111827; word-break:break-all;">lazy-quantifier-prop</td>
+          <td style="padding:12px 8px;"><code>.*?action=.*?source=.*?</code></td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#ea580c15; color:#ea580c; border:1px solid #ea580c40;">
+              🟠 HIGH
+            </span>
+          </td>
+          <td style="padding:12px 8px; text-align:right;">
+            <div style="font-weight:700; color:#ea580c; font-size:14px;">0.300 ms</div>
+            <div style="font-size:10px; color:#9ca3af;">300,000 ns</div>
+            <div style="background:#f3f4f6; border-radius:2px; height:4px; margin-top:4px;">
+              <div style="background:#ea580c; width:30.0%; height:4px; border-radius:2px;"></div>
+            </div>
+          </td>
+          <td style="padding:12px 8px; text-align:right; font-size:11px; color:#374151;">
+            0.500 ms<br>
+            <span style="color:#9ca3af; font-size:10px;">0.1000 ms min</span>
+          </td>
+          <td style="padding:12px 8px; text-align:right; color:#374151; font-size:13px;">30,000</td>
+          <td style="padding:12px 8px; text-align:center;">
+              <span style="color:#9ca3af">0</span>
+          </td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#d9770615; color:#d97706; border:1px solid #d9770640;">OPTIMIZE</span>
+          </td>
+          <td style="padding:12px 8px; font-size:12px; color:#374151; min-width:320px; max-width:480px;">
+            <ul style="margin:0; padding-left:16px;">
+                <li style="margin-bottom:4px;">Elevated evaluation time (0.300 ms avg). Review the regex pattern and apply the suggestions below.</li>
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟠 <em>[regex/lazy]</em> Multiple lazy quantifiers (`.*?` / `.+?`): 3 found. Each forces extra backtracking. Use negated character classes `[^delimiter]+` instead.
+                </li>
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟢 <em>[regex/anchor]</em> No `^` / `$` anchors. Adding anchors when possible reduces the regex engine search space.
+                </li>
+            </ul>
+          </td>
+        </tr>
+        <tr style="border-bottom:1px solid #e5e7eb;">
+          <td style="padding:12px 8px; text-align:center; font-weight:700; color:#6b7280; font-size:13px;">3</td>
+          <td style="padding:12px 8px; font-size:12px; color:#111827; word-break:break-all;">heavy-alternation</td>
+          <td style="padding:12px 8px;"><code>(error|warn|info|debug|trace|fatal|alert|critical)</code></td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#ca8a0415; color:#ca8a04; border:1px solid #ca8a0440;">
+              🟡 MEDIUM
+            </span>
+          </td>
+          <td style="padding:12px 8px; text-align:right;">
+            <div style="font-weight:700; color:#ca8a04; font-size:14px;">0.120 ms</div>
+            <div style="font-size:10px; color:#9ca3af;">120,000 ns</div>
+            <div style="background:#f3f4f6; border-radius:2px; height:4px; margin-top:4px;">
+              <div style="background:#ca8a04; width:12.0%; height:4px; border-radius:2px;"></div>
+            </div>
+          </td>
+          <td style="padding:12px 8px; text-align:right; font-size:11px; color:#374151;">
+            0.250 ms<br>
+            <span style="color:#9ca3af; font-size:10px;">0.0500 ms min</span>
+          </td>
+          <td style="padding:12px 8px; text-align:right; color:#374151; font-size:13px;">80,000</td>
+          <td style="padding:12px 8px; text-align:center;">
+              <span style="color:#9ca3af">0</span>
+          </td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#2563eb15; color:#2563eb; border:1px solid #2563eb40;">REVIEW</span>
+          </td>
+          <td style="padding:12px 8px; font-size:12px; color:#374151; min-width:320px; max-width:480px;">
+            <ul style="margin:0; padding-left:16px;">
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟠 <em>[regex/alternation]</em> Heavy alternation: 7 options with `|`. Consider splitting into multiple properties or using a character class.
+                </li>
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟢 <em>[regex/anchor]</em> No `^` / `$` anchors. Adding anchors when possible reduces the regex engine search space.
+                </li>
+            </ul>
+          </td>
+        </tr>
+        <tr style="border-bottom:1px solid #e5e7eb;">
+          <td style="padding:12px 8px; text-align:center; font-weight:700; color:#6b7280; font-size:13px;">4</td>
+          <td style="padding:12px 8px; font-size:12px; color:#111827; word-break:break-all;">lookahead-prop</td>
+          <td style="padding:12px 8px;"><code>user=(?=admin)([^\s]+)</code></td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#ca8a0415; color:#ca8a04; border:1px solid #ca8a0440;">
+              🟡 MEDIUM
+            </span>
+          </td>
+          <td style="padding:12px 8px; text-align:right;">
+            <div style="font-weight:700; color:#ca8a04; font-size:14px;">0.060 ms</div>
+            <div style="font-size:10px; color:#9ca3af;">60,000 ns</div>
+            <div style="background:#f3f4f6; border-radius:2px; height:4px; margin-top:4px;">
+              <div style="background:#ca8a04; width:6.0%; height:4px; border-radius:2px;"></div>
+            </div>
+          </td>
+          <td style="padding:12px 8px; text-align:right; font-size:11px; color:#374151;">
+            0.150 ms<br>
+            <span style="color:#9ca3af; font-size:10px;">0.0200 ms min</span>
+          </td>
+          <td style="padding:12px 8px; text-align:right; color:#374151; font-size:13px;">5,000</td>
+          <td style="padding:12px 8px; text-align:center;">
+              <span style="color:#9ca3af">0</span>
+          </td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#2563eb15; color:#2563eb; border:1px solid #2563eb40;">REVIEW</span>
+          </td>
+          <td style="padding:12px 8px; font-size:12px; color:#374151; min-width:320px; max-width:480px;">
+            <ul style="margin:0; padding-left:16px;">
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟡 <em>[regex/lookaround]</em> Lookahead or lookbehind detected. Valid but can impact performance on long payloads. Evaluate if needed.
+                </li>
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟢 <em>[regex/anchor]</em> No `^` / `$` anchors. Adding anchors when possible reduces the regex engine search space.
+                </li>
+            </ul>
+          </td>
+        </tr>
+        <tr style="border-bottom:1px solid #e5e7eb;">
+          <td style="padding:12px 8px; text-align:center; font-weight:700; color:#6b7280; font-size:13px;">5</td>
+          <td style="padding:12px 8px; font-size:12px; color:#111827; word-break:break-all;">long-regex</td>
+          <td style="padding:12px 8px;"><code>this.is.a.very.long.regex.pattern.that.exceeds.one.hundred.and.fifty.characters.in.total.length.so.it.should.trigger.the.length.warning.according.to.the.analyzer.rules.bla.bla</code></td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#16a34a15; color:#16a34a; border:1px solid #16a34a40;">
+              🟢 LOW
+            </span>
+          </td>
+          <td style="padding:12px 8px; text-align:right;">
+            <div style="font-weight:700; color:#16a34a; font-size:14px;">0.040 ms</div>
+            <div style="font-size:10px; color:#9ca3af;">40,000 ns</div>
+            <div style="background:#f3f4f6; border-radius:2px; height:4px; margin-top:4px;">
+              <div style="background:#16a34a; width:4.0%; height:4px; border-radius:2px;"></div>
+            </div>
+          </td>
+          <td style="padding:12px 8px; text-align:right; font-size:11px; color:#374151;">
+            0.080 ms<br>
+            <span style="color:#9ca3af; font-size:10px;">0.0200 ms min</span>
+          </td>
+          <td style="padding:12px 8px; text-align:right; color:#374151; font-size:13px;">2,000</td>
+          <td style="padding:12px 8px; text-align:center;">
+              <span style="color:#9ca3af">0</span>
+          </td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:#16a34a15; color:#16a34a; border:1px solid #16a34a40;">MONITOR</span>
+          </td>
+          <td style="padding:12px 8px; font-size:12px; color:#374151; min-width:320px; max-width:480px;">
+            <ul style="margin:0; padding-left:16px;">
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟢 <em>[regex/length]</em> Long regex (175 chars). Splitting into multiple more specific properties improves maintainability and perf.
+                </li>
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  🟢 <em>[regex/anchor]</em> No `^` / `$` anchors. Adding anchors when possible reduces the regex engine search space.
+                </li>
+            </ul>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  Generated by qradar-rule-profiler v0.2.0 &middot; 2026-06-10 17:51:22 UTC
+  &middot; <a href="https://github.com/lrodriguezd/qradar-rule-profiler" style="color:#9ca3af;">github.com/lrodriguezd/qradar-rule-profiler</a>
+</div>
+
+</body>
+</html>

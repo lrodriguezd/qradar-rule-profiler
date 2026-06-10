@@ -1,0 +1,9 @@
+Name	Id	MBean	AllTimeAverageTestTime	AllTimeMaximumTestTime	MaximumTestTime	TotalTestCount	FiredCount	TotalTestTime	CapacityEps	AllTimeCapacityEps	TotalResponseCount	AllTimeMaximumTestTimeTimestamp
+Rule with regex never fires	100001	com.q1labs.sem:type=filters,folder=Anomaly	0.150	0.350	0.200	5000	0	750.0	350000	400000	0	2026-01-15 10:23:11
+Expensive BB used by 30 rules	100002	com.q1labs.sem:type=filters,folder=BB	0.060	0.080	0.070	8500	120	510.0	450000	480000	120	2026-01-20 14:11:02
+High volume rule	100003	com.q1labs.sem:type=filters,folder=Authentication	0.025	0.300	0.040	120000	450	3000.0	600000	620000	450	2026-01-22 03:45:09
+Spiky rule	100004	com.q1labs.sem:type=filters,folder=Network	0.012	0.500	0.030	3000	5	36.0	900000	950000	5	2026-01-10 19:00:00
+Healthy rule	100005	com.q1labs.sem:type=filters,folder=Compliance	0.004	0.010	0.008	1500	30	6.0	1500000	1600000	30	2026-01-25 09:00:00
+Never evaluated	100006	com.q1labs.sem:type=filters,folder=Test	0	0	0	0	0	0	0	0	0
+Malformed row	100007	com.q1labs.sem:type=filters,folder=Test	notanumber	0.010	0.005	100	0	0.5	500000	500000	0	2026-01-01 00:00:00
+Critical with offenses	100008	com.q1labs.sem:type=filters,folder=Threat	0.120	0.180	0.150	7000	2500	840.0	300000	320000	2500	2026-01-12 16:30:00

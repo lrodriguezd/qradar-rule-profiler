@@ -1,9 +1,10 @@
 """Tests for severity classification and recommendation rules."""
 from __future__ import annotations
 
-from qradar_rule_profiler.analyzer import analyze, classify_severity, recommend, summarize
-from qradar_rule_profiler.models import Action, Rule, Severity
-from qradar_rule_profiler.thresholds import Thresholds
+from qradar_rule_profiler.models import Action, Severity
+from qradar_rule_profiler.rules.analyzer import analyze, classify_severity, recommend, summarize
+from qradar_rule_profiler.rules.models import Rule
+from qradar_rule_profiler.rules.thresholds import Thresholds
 
 T = Thresholds()
 

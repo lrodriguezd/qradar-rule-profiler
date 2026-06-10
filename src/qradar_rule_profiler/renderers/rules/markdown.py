@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from .. import __version__
-from ..models import AnalyzedRule, ReportSummary
+from ... import __version__
+from ...rules.models import AnalyzedRule, ReportSummary
 
 
 def _escape(text: str) -> str:
