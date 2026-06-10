@@ -5,9 +5,9 @@ from datetime import datetime, timezone
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from .. import __version__
-from ..models import AnalyzedRule, ReportSummary
-from ..thresholds import DEFAULT, Thresholds
+from ... import __version__
+from ...rules.models import AnalyzedRule, ReportSummary
+from ...rules.thresholds import DEFAULT, Thresholds
 
 
 def _env() -> Environment:
@@ -30,7 +30,7 @@ def render(
     thresholds: Thresholds = DEFAULT,
 ) -> str:
     """Render the HTML report and return it as a string."""
-    template = _env().get_template("report.html.j2")
+    template = _env().get_template("report_rules.html.j2")
     return template.render(
         analyzed=analyzed,
         summary=summary,

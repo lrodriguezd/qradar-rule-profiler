@@ -5,8 +5,8 @@ import json
 from dataclasses import asdict
 from datetime import datetime, timezone
 
-from .. import __version__
-from ..models import AnalyzedRule, ReportSummary
+from ... import __version__
+from ...rules.models import AnalyzedRule, ReportSummary
 
 
 def to_dict(analyzed: list[AnalyzedRule], summary: ReportSummary, *, source_label: str) -> dict:

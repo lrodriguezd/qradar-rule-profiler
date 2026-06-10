@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from .models import Action, AnalyzedRule, Recommendation, ReportSummary, Rule, Severity
+from ..models import Action, Severity
+from .models import AnalyzedRule, Recommendation, ReportSummary, Rule
 from .thresholds import DEFAULT, Thresholds
 
 

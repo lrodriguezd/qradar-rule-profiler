@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "qradar-rule-profiler"
-version = "0.1.0"
-description = "Analyze IBM QRadar Custom Rule Engine (CRE) performance from JMX/MBeans TSV exports and generate ranked reports with optimization recommendations."
+version = "0.2.0"
+description = "Analyze IBM QRadar Custom Rules AND Custom Properties performance from JMX/MBeans exports. Ranked reports with optimization recommendations in HTML/JSON/CSV/Markdown."
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.9"

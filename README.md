@@ -1,6 +1,6 @@
 # qradar-rule-profiler
 
-> Analyze **IBM QRadar Custom Rule Engine (CRE)** performance from JMX/MBeans TSV exports. Generates ranked reports with optimization recommendations in HTML, JSON, CSV or Markdown.
+> Analyze **IBM QRadar** Custom Rule Engine performance — both **Custom Rules** (`.tsv` from `getAllCustomRuleStats.sh`) and **Custom Properties** (`.tabular` from `getCustomPropertyStats.sh`) — from JMX/MBeans exports. Generates ranked reports with optimization recommendations in HTML, JSON, CSV or Markdown.
 
 [![tests](https://github.com/lrodriguezd/qradar-rule-profiler/actions/workflows/test.yml/badge.svg)](https://github.com/lrodriguezd/qradar-rule-profiler/actions/workflows/test.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -8,6 +8,8 @@
 ![Status](https://img.shields.io/badge/status-beta-yellow)
 
 > ⚠️ **Not affiliated with IBM Corporation.** No support, warranty or maintenance from IBM. See [DISCLAIMER](DISCLAIMER.md).
+
+> **v0.2.0** adds the `properties` domain (Custom Properties / regex extractors). v0.1.x users: existing `report`/`check`/`compare` commands still work as aliases for `rules <subcmd>`. No breaking changes.
 
 ---
 
@@ -118,13 +120,53 @@ after-optimization.txt                     1      8       42
 
 ## Subcomandos
 
-| Comando | Propósito |
-|---|---|
-| `report` | Generar reporte en HTML/JSON/CSV/Markdown |
-| `check` | Exit non-zero si hay reglas sobre cierta severidad (para CI gating) |
-| `compare` | Comparar lado a lado múltiples exports (multi-EP o pre/post) |
+```
+qradar-rule-profiler rules      <report|check|compare> <file.tsv> ...
+qradar-rule-profiler properties <report|check|compare> <file.tabular> ...
+
+# Backward compat (operate on rules):
+qradar-rule-profiler <report|check|compare> <file.tsv> ...
+```
+
+| Dominio | Input | Comandos |
+|---|---|---|
+| `rules` | `.tsv` from `getAllCustomRuleStats.sh` (EP) | `report`, `check`, `compare` |
+| `properties` | `.tabular` from `getCustomPropertyStats.sh` (EC) | `report`, `check`, `compare` |
+
+Each subcommand: `report` (HTML/JSON/CSV/Markdown), `check` (CI gating with exit codes), `compare` (multi-export side-by-side).
 
 Pasa `--help` a cualquiera para ver las opciones completas.
+
+---
+
+## Properties (Custom Properties analyzer)
+
+When QRadar shows the **"expensive custom properties found"** warning ([IBM Docs 38750138](https://www.ibm.com/docs/en/qradar-on-cloud?topic=appliances-expensive-custom-properties-found)), this tool helps you find them:
+
+```bash
+# Get the .tabular from the EC:
+cd /opt/qradar/support
+./getCustomPropertyStats.sh > CustomProperties-$(hostname)-$(date +%Y%m%d).tabular
+
+# Then analyze it:
+qradar-rule-profiler properties report CustomProperties-*.tabular
+```
+
+What it detects:
+
+- 🔴 **Cancellations** (`TimesCancelled > 0`) — properties causing the regex engine to time out, which **routes events directly to storage bypassing the CRE** (silent data loss). Always top priority.
+- 🔴 **Catastrophic backtracking** patterns (`(.+)+`, nested quantifiers).
+- 🟠 **Lazy quantifiers** (`.*?`) — flagged with suggestions to use `[^delim]+` instead.
+- 🟠 **Heavy alternation** (`a|b|c|d|e|f` — suggest character classes).
+- 🟡 **Lookaround**, missing anchors, overly long regex.
+- 🔴 **High CPU per evaluation** combined with high call volume.
+
+CI gating for properties:
+
+```bash
+# Exit code 11 if ANY property has cancellations (CRE bypass)
+qradar-rule-profiler properties check CustomProperties.tabular
+```
 
 ---
 

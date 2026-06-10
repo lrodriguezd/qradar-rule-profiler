@@ -49,13 +49,20 @@ coverage.xml
 reports/
 *.tsv
 *.txt
+*.tabular
 !examples/*.tsv
 !examples/*.txt
+!examples/*.tabular
 !docs/**/*.tsv
 !docs/**/*.txt
+!tests/**/*.tsv
+!tests/**/*.tabular
 *_report.html
 qradar_expensive_rules_*.html
+qradar_rules_report_*.html
+qradar_properties_report_*.html
 !examples/sample_report.html
+!examples/sample_properties_report.html
 
 # Editors / OS
 .DS_Store

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from qradar_rule_profiler.parser import ParseError, parse_tsv
+from qradar_rule_profiler.rules.parser import ParseError, parse_tsv
 
 
 def test_parser_returns_expected_count(sample_tsv: Path) -> None:

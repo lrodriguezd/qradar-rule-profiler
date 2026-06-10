@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRadar — Property Profiler Report</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background:#f9fafb; color:#111827; }
+    .header { background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 60%, #2563eb 100%); color:white; padding:32px 40px; }
+    .header h1 { font-size:24px; font-weight:700; margin-bottom:6px; }
+    .header .meta { font-size:13px; opacity:0.85; }
+    .header .meta a { color:#bfdbfe; }
+    .content { padding:24px 40px; }
+    .summary-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:16px; margin-bottom:24px; }
+    .card { background:white; border-radius:8px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+    .card .value { font-size:32px; font-weight:700; margin-bottom:4px; }
+    .card .label { font-size:13px; color:#6b7280; }
+    .alert { background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:14px 18px; margin-bottom:20px; color:#991b1b; }
+    .alert strong { font-weight:700; }
+    table { width:100%; border-collapse:collapse; background:white; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.1); overflow:hidden; }
+    thead tr { background:#1e1b4b; color:white; }
+    thead th { padding:12px 8px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap; }
+    tbody tr:hover { background:#f9fafb; }
+    code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size:11px; background:#f3f4f6; padding:1px 4px; border-radius:3px; word-break:break-all; }
+    .legend { display:flex; gap:16px; margin-bottom:16px; flex-wrap:wrap; font-size:12px; color:#6b7280; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; }
+    .footer { text-align:center; padding:24px; color:#9ca3af; font-size:12px; }
+    @media print { body { background:white; } .header { background:#1e1b4b !important; -webkit-print-color-adjust:exact; } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>QRadar - Property Profiler</h1>
+  <div class="meta">
+    Source: <strong>{{ source_label }}</strong> &middot;
+    Generated: <strong>{{ generated_at }}</strong> &middot;
+    Threshold: <strong>&gt;{{ "%.3f"|format(threshold_ms) }} ms</strong> &middot;
+    Top: <strong>{{ top_n }} properties</strong>
+    {% if anonymized %} &middot; <strong>ANONYMIZED</strong>{% endif %}
+    &middot; Ref:
+    <a href="https://www.ibm.com/docs/en/qradar-on-cloud?topic=appliances-expensive-custom-properties-found">IBM Docs 38750138</a>
+  </div>
+</div>
+
+<div class="content">
+
+  {% if summary.cancelled_count > 0 %}
+  <div class="alert">
+    <strong>CRITICAL ALERT:</strong>
+    {{ summary.cancelled_count }} propert{% if summary.cancelled_count != 1 %}ies{% else %}y{% endif %}
+    with <code>TimesCancelled &gt; 0</code>. The regex engine is timing out - these events are
+    being routed directly to storage <strong>without passing through the CRE</strong>, meaning
+    no correlation rule can act on them. Disable these properties immediately.
+  </div>
+  {% endif %}
+
+  <div class="summary-grid" style="margin-top:24px;">
+    <div class="card">
+      <div class="value" style="color:#dc2626;">{{ summary.cancelled_count }}</div>
+      <div class="label">Cancellations (CRE bypass)</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#dc2626;">{{ summary.critical_count }}</div>
+      <div class="label">Critical (&gt;{{ "%.2f"|format(thresholds.critical_ns / 1000000) }} ms)</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#ea580c;">{{ summary.high_count }}</div>
+      <div class="label">High</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#ca8a04;">{{ summary.medium_count }}</div>
+      <div class="label">Medium</div>
+    </div>
+    <div class="card">
+      <div class="value" style="color:#374151;">{{ "{:,}".format(summary.total_properties) }}</div>
+      <div class="label">Total analyzed</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span style="font-weight:600; color:#374151;">Actions:</span>
+    <span><span class="badge" style="background:#dc262615;color:#dc2626;border:1px solid #dc262640;">DISABLE</span> active cancellations - CRE bypass</span>
+    <span><span class="badge" style="background:#9333ea15;color:#9333ea;border:1px solid #9333ea40;">REWRITE</span> high-volume inefficient regex</span>
+    <span><span class="badge" style="background:#d9770615;color:#d97706;border:1px solid #d9770640;">OPTIMIZE</span> improve regex pattern</span>
+    <span><span class="badge" style="background:#2563eb15;color:#2563eb;border:1px solid #2563eb40;">REVIEW</span> analyze next cycle</span>
+  </div>
+
+  <div style="overflow-x:auto; margin-bottom:32px;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:35px;">#</th>
+          <th style="min-width:180px;">Name</th>
+          <th style="min-width:220px;">Pattern</th>
+          <th style="width:90px;">Severity</th>
+          <th style="width:110px;">Avg ▼</th>
+          <th style="width:100px;">Max / Min</th>
+          <th style="width:80px;">Calls</th>
+          <th style="width:90px;">Cancelled</th>
+          <th style="width:110px;">Action</th>
+          <th>Recommendation + Regex Issues</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for a in analyzed[:top_n] %}
+        {% set sev = a.recommendation.severity %}
+        {% set act = a.recommendation.action %}
+        {% set bar_pct = ((a.property.avg_ns / (thresholds.critical_ns * 2)) * 100) | round(0) %}
+        {% if bar_pct > 100 %}{% set bar_pct = 100 %}{% endif %}
+        <tr style="border-bottom:1px solid #e5e7eb;{% if a.property.has_cancellations %} background:#fef2f2;{% endif %}">
+          <td style="padding:12px 8px; text-align:center; font-weight:700; color:#6b7280; font-size:13px;">{{ loop.index }}</td>
+          <td style="padding:12px 8px; font-size:12px; color:#111827; word-break:break-all;">{{ a.property.name }}</td>
+          <td style="padding:12px 8px;"><code>{{ a.property.pattern }}</code></td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:{{ sev.color }}15; color:{{ sev.color }}; border:1px solid {{ sev.color }}40;">
+              {{ sev.icon }} {{ sev.value }}
+            </span>
+          </td>
+          <td style="padding:12px 8px; text-align:right;">
+            <div style="font-weight:700; color:{{ sev.color }}; font-size:14px;">{{ "%.3f"|format(a.property.avg_ms) }} ms</div>
+            <div style="font-size:10px; color:#9ca3af;">{{ "{:,.0f}".format(a.property.avg_ns) }} ns</div>
+            <div style="background:#f3f4f6; border-radius:2px; height:4px; margin-top:4px;">
+              <div style="background:{{ sev.color }}; width:{{ bar_pct }}%; height:4px; border-radius:2px;"></div>
+            </div>
+          </td>
+          <td style="padding:12px 8px; text-align:right; font-size:11px; color:#374151;">
+            {{ "%.3f"|format(a.property.max_ms) }} ms<br>
+            <span style="color:#9ca3af; font-size:10px;">{{ "%.4f"|format(a.property.min_ms) }} ms min</span>
+          </td>
+          <td style="padding:12px 8px; text-align:right; color:#374151; font-size:13px;">{{ "{:,}".format(a.property.times_called) }}</td>
+          <td style="padding:12px 8px; text-align:center;">
+            {% if a.property.has_cancellations %}
+              <span style="color:#dc2626; font-weight:700;">{{ "{:,}".format(a.property.times_cancelled) }}</span>
+              <div style="font-size:10px; color:#dc2626;">{{ "%.1f"|format(a.property.cancel_pct) }}%</div>
+            {% else %}
+              <span style="color:#9ca3af">0</span>
+            {% endif %}
+          </td>
+          <td style="padding:12px 8px; text-align:center;">
+            <span class="badge" style="background:{{ act.color }}15; color:{{ act.color }}; border:1px solid {{ act.color }}40;">{{ act.value }}</span>
+          </td>
+          <td style="padding:12px 8px; font-size:12px; color:#374151; min-width:320px; max-width:480px;">
+            <ul style="margin:0; padding-left:16px;">
+              {% for d in a.recommendation.details %}
+                <li style="margin-bottom:4px;">{{ d }}</li>
+              {% endfor %}
+              {% for issue in a.recommendation.regex_issues %}
+                <li style="margin-bottom:4px; color:#6b7280;">
+                  {{ issue.severity.icon }} <em>[regex/{{ issue.category }}]</em> {{ issue.message }}
+                </li>
+              {% endfor %}
+            </ul>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  Generated by qradar-rule-profiler v{{ version }} &middot; {{ generated_at }}
+  &middot; <a href="https://github.com/lrodriguezd/qradar-rule-profiler" style="color:#9ca3af;">github.com/lrodriguezd/qradar-rule-profiler</a>
+</div>
+
+</body>
+</html>

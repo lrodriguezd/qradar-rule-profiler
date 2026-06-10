@@ -4,7 +4,7 @@ from __future__ import annotations
 import csv
 import io
 
-from ..models import AnalyzedRule
+from ...rules.models import AnalyzedRule
 
 COLUMNS: tuple[str, ...] = (
     "rank",

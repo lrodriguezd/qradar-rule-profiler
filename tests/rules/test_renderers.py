@@ -4,9 +4,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from qradar_rule_profiler.analyzer import analyze, summarize
-from qradar_rule_profiler.parser import parse_tsv
-from qradar_rule_profiler.renderers import csv_renderer, html, json_renderer, markdown
+from qradar_rule_profiler.renderers.rules import csv_renderer, html, json_renderer, markdown
+from qradar_rule_profiler.rules.analyzer import analyze, summarize
+from qradar_rule_profiler.rules.parser import parse_tsv
 
 
 def _setup(sample_tsv: Path):
@@ -18,8 +18,8 @@ def _setup(sample_tsv: Path):
 
 def test_html_renderer_escapes_special_chars(sample_tsv: Path, tmp_path: Path) -> None:
     """A rule name containing < and > must NOT break the HTML structure."""
-    from qradar_rule_profiler.analyzer import recommend
-    from qradar_rule_profiler.models import AnalyzedRule, Rule
+    from qradar_rule_profiler.rules.analyzer import recommend
+    from qradar_rule_profiler.rules.models import AnalyzedRule, Rule
     rule = Rule(
         name="<script>alert(1)</script>",
         folder="</td><td>injection",
